@@ -1,0 +1,29 @@
+# Local environment
+.venv/
+.env
+.env.*
+*.key
+api_keys.py
+
+# Generated reports and private paper text
+reports/
+outputs/
+analysis_outputs/
+digests/
+tmp_eval/
+.researchcritic/
+arxiv_results/
+paper_discovery/
+papers/
+private_papers/
+*.pdf
+*.docx
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Python or notebook caches for downstream experiments
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/

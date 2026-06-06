@@ -1,0 +1,71 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "save_markdown",
+      "description": "Save a generated ResearchCritic report as a Markdown file. Use only after the user explicitly asks to save or confirms a save prompt.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "The complete Markdown content to save."
+          },
+          "filename": {
+            "type": "string",
+            "description": "A safe filename ending in .md, for example P01_review.md or literature_survey.md."
+          }
+        },
+        "required": [
+          "content",
+          "filename"
+        ],
+        "additionalProperties": false
+      },
+      "strict": true
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "load_paper",
+      "description": "Load paper text from a trusted local path. Use only in local or trusted deployments after the user provides the path.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Path to a trusted text or Markdown file containing paper text."
+          }
+        },
+        "required": [
+          "file_path"
+        ],
+        "additionalProperties": false
+      },
+      "strict": true
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "list_analysis_files",
+      "description": "List saved Markdown analysis files in a trusted directory for possible survey generation.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string",
+            "description": "Trusted directory containing saved ResearchCritic reports."
+          }
+        },
+        "required": [
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "strict": true
+    }
+  }
+]
+

@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "researchcritic"
+version = "0.1.0"
+description = "Reviewer-grade scientific literature criticism and survey generation toolkit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "ResearchCritic Contributors" }
+]
+keywords = [
+  "research",
+  "literature-review",
+  "paper-analysis",
+  "scientific-review",
+  "llm"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Text Processing :: Linguistic"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "ruff>=0.5",
+  "build>=1.0"
+]
+openai = [
+  "openai>=1.0"
+]
+
+[project.scripts]
+researchcritic = "researchcritic.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/YOUR_ORG/skill-Paper-research-and-analysis"
+Repository = "https://github.com/YOUR_ORG/skill-Paper-research-and-analysis"
+Issues = "https://github.com/YOUR_ORG/skill-Paper-research-and-analysis/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = []
+

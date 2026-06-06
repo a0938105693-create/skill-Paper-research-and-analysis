@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use ResearchCritic in academic work or research tooling, please cite it."
+title: "ResearchCritic: Reviewer-Grade Scientific Literature Analysis and Survey Generation"
+version: "1.0.0"
+date-released: "2026-06-06"
+authors:
+  - family-names: "ResearchCritic Contributors"
+repository-code: "https://github.com/YOUR_ORG/skill-Paper-research-and-analysis"
+license: "Apache-2.0"
+keywords:
+  - literature-review
+  - scientific-review
+  - research-assistant
+  - paper-analysis
+  - survey-generation
+

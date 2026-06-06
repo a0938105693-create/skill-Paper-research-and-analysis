@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: ResearchCritic Actions
+  version: 1.0.0
+  description: Optional file operations for ResearchCritic deployments.
+servers:
+  - url: https://YOUR_DOMAIN.example.com
+paths:
+  /save_markdown:
+    post:
+      operationId: save_markdown
+      summary: Save a ResearchCritic Markdown report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - content
+                - filename
+              properties:
+                content:
+                  type: string
+                  description: Full Markdown report content.
+                filename:
+                  type: string
+                  description: Safe .md filename.
+      responses:
+        "200":
+          description: Save result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  path:
+                    type: string
+  /load_paper:
+    post:
+      operationId: load_paper
+      summary: Load trusted paper text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - file_path
+              properties:
+                file_path:
+                  type: string
+                  description: Trusted path to paper text.
+      responses:
+        "200":
+          description: Loaded paper text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+  /list_analysis_files:
+    post:
+      operationId: list_analysis_files
+      summary: List saved ResearchCritic reports
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - directory
+              properties:
+                directory:
+                  type: string
+                  description: Trusted directory containing saved reports.
+      responses:
+        "200":
+          description: Existing report files
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  files:
+                    type: array
+                    items:
+                      type: string
+
