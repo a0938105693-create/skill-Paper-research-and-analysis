@@ -1,97 +1,118 @@
-# ResearchCritic
+# PhD-Level-Paper-Research-and-Analysis-Agent
 
-Repository: `skill-Paper-research-and-analysis`
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![OpenAI Compatible](https://img.shields.io/badge/API-OpenAI--compatible-orange.svg)](./schemas/openai_tools.json)
+[![Full-Text Analysis](https://img.shields.io/badge/Mode-Full--Text%20Evidence-purple.svg)](./docs/FULL_PAPER_INGESTION.md)
 
-ResearchCritic is a reviewer-grade AI Skill for scientific literature criticism and evidence-grounded survey generation. It is designed for researchers who need to move beyond paper summaries and perform serious early-stage research planning.
+**ResearchCritic: a full-text, reviewer-grade agent for scientific paper analysis, evidence auditing, and literature synthesis.**
 
-If you only want the lightweight installable Skill, use the sibling folder:
+PhD-Level-Paper-Research-and-Analysis-Agent is an open-source research agent for the early stage of scientific work: reading papers, judging evidential strength, identifying methodological weaknesses, and converting accumulated paper analyses into structured literature reviews. The project is built around one methodological premise: useful literature analysis is not summarization. A research assistant must determine whether a paper's experiments, baselines, metrics, ablations, statistics, and limitations actually support the claims being made.
+
+The agent therefore treats each paper as an object of scientific scrutiny. It establishes a fixed research frame, ingests full paper text whenever available, decomposes the analysis into reviewer-style sections, and produces both a detailed critique and a compact paper memory card for cross-paper synthesis.
+
+## Problem
+
+Most LLM-based paper tools remain shallow at the point where researchers need rigor most. They typically extract abstracts, restate claimed contributions, list experimental results, and generate generic limitations. This is insufficient for PhD-level research work, where the central questions are methodological and evidential:
+
+- Does the paper solve the scientific problem it claims to solve, or only improve a proxy metric?
+- Are the baselines fair with respect to compute, context length, external memory, data access, tools, and tuning?
+- Do ablations establish the necessity of the proposed mechanism?
+- Are reported gains statistically reliable, reproducible, and robust across settings?
+- Are the metrics aligned with the intended research objective?
+- Which conclusions are supported, overstated, or not demonstrated by the evidence?
+- What new research questions become visible after the paper's limitations are audited?
+
+This project is designed to address these gaps through a full-text, evidence-grounded, sectioned analysis workflow.
+
+## Evidence Audit Matrix
+
+ResearchCritic evaluates papers across seven evidence dimensions. These dimensions are designed to force the model away from generic summaries and toward explicit scientific judgment.
+
+| Dimension | Core question |
+|---|---|
+| Scientific problem | What is the real scientific problem, and is it important, testable, and well-posed? |
+| Empirical support | Do the experiments actually support the central claim, or only demonstrate a narrow proxy? |
+| Baseline fairness | Are baselines current and fair with respect to data, tools, context length, external memory, token/compute budget, and tuning? |
+| Mechanism evidence | Do ablations isolate the proposed mechanism, or only show that the full system works? |
+| Metric validity | Do the reported metrics reflect the intended research objective and real deployment constraints? |
+| Statistical reliability | Are results supported by repeated runs, variance, confidence intervals, significance tests, and robustness checks? |
+| Research opportunity | Which limitations, confounders, or failed assumptions create actionable follow-up research? |
+
+## Core Contribution
+
+The project provides a reproducible agent framework for rigorous scientific literature analysis:
+
+- **Full-text first ingestion**: discovers papers, downloads open-access PDFs, extracts full text, and builds section/evidence digests before formal analysis.
+- **Research-frame conditioning**: requires the user to define the research field, core scientific question, scenario characteristics, and analysis goal before evaluation.
+- **Sectioned reviewer workflow**: generates each major report section with a separate model call, giving experiment auditing, limitation discovery, and research-idea extraction dedicated reasoning budget.
+- **Evidence calibration**: separates author claims, paper evidence, critical judgment, and unknowns caused by missing evidence.
+- **Experimental validity audit**: checks metrics, baselines, ablations, statistics, failure cases, compute/token budget, context/memory fairness, and alternative explanations.
+- **Paper memory cards**: stores structured representations of analyzed papers for later literature survey generation.
+- **Survey synthesis**: organizes accumulated papers by problem, method family, evidence strength, consensus, disagreements, and open research opportunities.
+
+## Produced Research Artifacts
+
+For each analysis workflow, the project can produce:
+
+- reviewer-style Markdown paper critique reports
+- section maps and evidence-card digests from extracted full text
+- compact PaperMemory cards for later synthesis
+- literature survey reports organized by scientific problem and method family
+- research-gap logs with concrete validation experiments
+- reproducible request payloads and model-output examples for evaluation
+
+## Why It Is Different
+
+The design is intentionally stricter than conventional paper-summary agents.
+
+| Common paper-summary agents | This project |
+|---|---|
+| Summarize abstracts and claimed contributions | Audits whether claims are supported by full-text evidence |
+| Treat reported metrics as sufficient evidence | Checks metric alignment, proxy failure, and practical meaning |
+| List baselines without questioning fairness | Audits compute, token budget, memory, oracle information, and tuning |
+| Produce generic limitations | Ranks limitations by their effect on the core conclusion |
+| Generate one-shot long reports | Uses sectioned generation with dedicated budget for each reasoning task |
+| Analyze papers independently | Builds paper memory cards for cross-paper synthesis |
+| Stop at "what the paper says" | Extracts testable research gaps and validation experiments |
+
+At the system level, the agent can operate as a complete early-stage research assistant: given a research direction, it can discover recent open papers, download accessible full texts, produce detailed critique reports, retain paper memories, and synthesize a research-area survey.
+
+## System Workflow
 
 ```text
-/media/mlivs/HDD14T/SKILL/researchcritic
+Research direction
+  -> paper discovery from arXiv / open scholarly metadata / top CS venue sources
+  -> open PDF download
+  -> full-text extraction
+  -> section map and evidence-card digest
+  -> sectioned LLM critique
+  -> reviewer-grade Markdown report
+  -> PaperMemory card
+  -> cross-paper literature survey
 ```
 
-This repository is the mature open-source toolkit version.
+Abstract-only analysis remains available for triage, but formal reports should use full text whenever accessible.
 
-Most paper-analysis assistants answer: "What does this paper say?"
+## What the Repository Contains
 
-ResearchCritic asks harder questions:
-
-- What scientific problem is the paper really trying to solve?
-- Do the experiments actually support the central claims?
-- Are the baselines strong, fair, and current?
-- Do the ablations prove the proposed mechanism?
-- Are the metrics aligned with the real research objective?
-- Which conclusions are supported, overstated, or unproven?
-- What hidden limitations create future research opportunities?
-
-## What It Produces
-
-- A Markdown single-paper critical analysis report.
-- A compact paper memory card for future synthesis.
-- A Markdown literature survey generated from previously analyzed papers.
-- Research gaps, experimental recommendations, and thesis/proposal-ready paragraphs.
-
-## Full-Text First
-
-ResearchCritic is designed for full-paper critique, not abstract summarization. When an open-access PDF is available, the recommended path is:
-
-1. discover papers from a research direction
-2. download open PDFs
-3. extract full text into `texts/`
-4. build section/evidence digests in `digests/`
-5. run sectioned full-text analysis
-
-Abstract-only analysis is useful for triage, but it must be treated as low-confidence because it cannot verify experiment details, tables, ablations, limitations, or statistical claims.
-
-## Core Workflow
-
-ResearchCritic always follows a two-stage workflow:
-
-1. Establish a fixed research frame:
-   - research field
-   - core scientific question
-   - scenario characteristics
-   - analysis goal
-2. Route the task:
-   - single-paper critical analysis
-   - literature survey generation
-   - background update
-   - optional file save/load actions
-
-This background-first design prevents shallow generic summaries and lets the model judge whether a paper is actually useful for the user's research problem.
+- Complete Skill/custom-GPT specification
+- Chinese runtime system prompt and report templates
+- OpenAI-compatible tool schemas
+- Python CLI for state management, prompt assembly, paper discovery, PDF download, text extraction, digest generation, and model calls
+- Sectioned generation pipeline for high-quality long reports
+- Evaluation rubric, sample tasks, and model-output examples
+- Documentation for GitHub, Hugging Face, API, and local deployment
 
 ## Quick Start
 
-Use the complete copy-ready specification:
-
-- [`ResearchCritic_Skill.md`](./ResearchCritic_Skill.md)
-
-Or assemble the modular prompt files:
-
-- [`prompts/system_prompt.zh.md`](./prompts/system_prompt.zh.md)
-- [`prompts/single_paper_template.zh.md`](./prompts/single_paper_template.zh.md)
-- [`prompts/literature_survey_template.zh.md`](./prompts/literature_survey_template.zh.md)
-
-For tool/function calling:
-
-- [`schemas/openai_tools.json`](./schemas/openai_tools.json)
-- [`schemas/gpt_actions.openapi.yaml`](./schemas/gpt_actions.openapi.yaml)
-
-## Install the Local Toolkit
-
-The repository also includes a lightweight Python toolkit for prompt assembly, state management, arXiv metadata search, safe file operations, and OpenAI-compatible model calls.
+Install the local toolkit:
 
 ```bash
-git clone https://github.com/YOUR_ORG/skill-Paper-research-and-analysis.git
-cd skill-Paper-research-and-analysis
+git clone https://github.com/YOUR_ORG/PhD-Level-Paper-Research-and-Analysis-Agent.git
+cd PhD-Level-Paper-Research-and-Analysis-Agent
 python3 -m pip install -e .
 ```
-
-If your system Python is externally managed, create a virtual environment first.
-
-The toolkit has no mandatory model SDK dependency. It can call OpenAI-compatible chat APIs through the Python standard library. Installing `researchcritic[openai]` enables the official OpenAI SDK path.
-
-## CLI Workflow
 
 Set a research frame:
 
@@ -99,19 +120,11 @@ Set a research frame:
 researchcritic --workspace ./workspace frame set \
   --domain "LLM agents and autonomous self-improvement" \
   --question "How can language agents improve through reflection without unsupported or regressive strategies?" \
-  --scenario "Early-stage literature review using arXiv metadata and paper text." \
-  --goal "Critically triage papers and identify rigorous research gaps."
+  --scenario "Full-text analysis of recent self-evolving agent papers." \
+  --goal "Critically evaluate whether experimental evidence supports the central claims and identify research gaps."
 ```
 
-Search arXiv without Google Scholar:
-
-```bash
-researchcritic arxiv-search "language agents reflexion verbal reinforcement learning" \
-  --max-results 5 \
-  --out-dir arxiv_results
-```
-
-Discover recent papers from arXiv plus top CS venue metadata and download open PDFs:
+Discover recent papers and download open PDFs:
 
 ```bash
 researchcritic discover \
@@ -122,117 +135,78 @@ researchcritic discover \
   --venue-profiles ai_ml,nlp
 ```
 
-Analyze a discovered open-access paper from its extracted full text and digest:
+Run full-text sectioned analysis on a discovered paper:
 
 ```bash
 researchcritic --workspace ./workspace deepseek-analyze-discovered \
   --discovery-dir paper_discovery/agent_self_evolution \
   --paper-index 1 \
-  --api-key-file /path/to/deepseek_key \
+  --api-key-file /path/to/provider_key \
   --model deepseek-v4-pro \
   --thinking \
   --max-tokens-per-section 4500 \
   --out reports/p001_fulltext_review.md
 ```
 
-Build a section/evidence digest from extracted paper text:
+The same pipeline works with any OpenAI-compatible provider that supports chat completions.
 
-```bash
-researchcritic paper-digest \
-  --paper paper_text.md \
-  --out digests/paper_digest.md \
-  --json-out digests/paper_digest.json
-```
+## Documentation Map
 
-Build a one-shot model request:
+- Full Skill/custom-GPT specification: [`ResearchCritic_Skill.md`](./ResearchCritic_Skill.md)
+- System prompt: [`prompts/system_prompt.zh.md`](./prompts/system_prompt.zh.md)
+- Single-paper template: [`prompts/single_paper_template.zh.md`](./prompts/single_paper_template.zh.md)
+- Literature survey template: [`prompts/literature_survey_template.zh.md`](./prompts/literature_survey_template.zh.md)
+- Paper discovery: [`docs/PAPER_DISCOVERY.md`](./docs/PAPER_DISCOVERY.md)
+- Full-paper ingestion: [`docs/FULL_PAPER_INGESTION.md`](./docs/FULL_PAPER_INGESTION.md)
+- Sectioned generation: [`docs/SECTIONED_GENERATION.md`](./docs/SECTIONED_GENERATION.md)
+- Evaluation results: [`evals/eval_results.md`](./evals/eval_results.md)
 
-```bash
-researchcritic --workspace ./workspace analyze-request \
-  --paper arxiv_results/01_reflexion__language_agents_with_verbal_reinforcement_learning.md \
-  --base-dir . \
-  --out request.json
-```
+## Example Result
 
-Run DeepSeek or another OpenAI-compatible provider:
+The repository includes a full-text selected-section evaluation on:
 
-```bash
-researchcritic deepseek-run \
-  --request-json request.json \
-  --api-key-file /path/to/deepseek_key \
-  --model deepseek-v4-pro \
-  --thinking \
-  --out report.md
-```
+`BenchTrace: A Benchmark for Testing Reflection Ability and Controlled Evolution in LLM Agents`
 
-## Recommended High-Quality Mode: Sectioned Generation
+The generated report audits full-text evidence including tables, figures, FAR/Score alignment, baseline fairness, statistical reliability, and alternative explanations:
 
-For serious research use, prefer sectioned full-text generation over one-shot generation. A full ResearchCritic report is long and intellectually dense; asking a model to produce the entire report in one call can make later sections generic or inconsistent. Sectioned generation calls the model once per report section and passes the previous sections, paper metadata, extracted full text, and optional digest/evidence cards as context.
-
-```bash
-researchcritic --workspace ./workspace deepseek-sectioned-analysis \
-  --paper arxiv_results/01_reflexion__language_agents_with_verbal_reinforcement_learning.md \
-  --base-dir . \
-  --api-key-file /path/to/deepseek_key \
-  --model deepseek-v4-pro \
-  --thinking \
-  --max-tokens-per-section 3000 \
-  --out reports/reflexion_sectioned.md
-```
-
-Why this mode is better:
-
-- each section receives a precise objective
-- experiment criticism gets its own model budget
-- limitation discovery is less likely to collapse into generic wording
-- previous conclusions are carried forward as context
-- partial `.part.md` files make long runs recoverable and inspectable
-
-See [`docs/SECTIONED_GENERATION.md`](./docs/SECTIONED_GENERATION.md) for details.
-See [`docs/FULL_PAPER_INGESTION.md`](./docs/FULL_PAPER_INGESTION.md) for paper text digestion.
-See [`docs/PAPER_DISCOVERY.md`](./docs/PAPER_DISCOVERY.md) for automatic paper discovery and open PDF download.
+[`evals/model_outputs/benchtrace_deepseek_v4_pro_fulltext_selected.md`](./evals/model_outputs/benchtrace_deepseek_v4_pro_fulltext_selected.md)
 
 ## Deployment Targets
 
-ResearchCritic can be deployed as:
+The project can be used as:
 
-- an OpenAI GPT
-- an OpenAI-compatible API assistant
-- a local/self-hosted chat workflow
-- a Hugging Face Space or hosted prompt project
+- an OpenAI GPT / custom assistant
+- an OpenAI-compatible API agent
+- a local command-line research workflow
+- a Hugging Face repository or Space
 - a Codex-style Skill
+- a component inside a lab literature-review pipeline
 
-The prompt-only Skill can be used without Python. The Python toolkit is provided for mature open-source workflows that need reproducible prompt assembly, local state, arXiv discovery, safe file tools, and model-call orchestration.
+## Open-Source Quality
 
-## Why It Is Different
+The repository includes:
 
-ResearchCritic is intentionally stricter than normal literature-summary prompts. It requires:
+- Apache-2.0 license
+- citation metadata
+- contribution guide
+- security policy
+- CI workflow
+- test suite
+- prompt and tool schemas
+- evaluation artifacts
 
-- evidence coverage assessment
-- claim-evidence calibration
-- experiment and benchmark criticism
-- baseline fairness checks
-- ablation and mechanism validation
-- limitation severity grading
-- research opportunity extraction
-- multi-paper memory for survey generation
+Before publishing a fork or release, run:
 
-The goal is to reduce literature-review workload while preserving the intellectual standard expected from a strong human researcher or top-conference reviewer.
+```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3 tests/run_stdlib_tests.py
+python3 /path/to/quick_validate.py ./researchcritic
+rg -n "sk-[A-Za-z0-9]{20,}|DEEPSEEK_API_KEY=|api_key[[:space:]]*=" . || true
+```
 
-## Open-Source Quality Bar
+## Privacy and Responsible Use
 
-Before publishing or modifying the Skill, run the prompt-level evaluations in [`evals/`](./evals/):
-
-- background gate behavior
-- abstract-only evidence limitation
-- full-paper critical analysis
-- multi-paper memory
-- survey synthesis
-- save-action confirmation
-
-## Privacy
-
-Do not upload confidential manuscripts, private review assignments, unpublished data, or sensitive research materials to external model providers unless you have permission and the deployment environment satisfies your privacy requirements.
+Do not upload confidential manuscripts, unpublished data, private peer reviews, patient data, or proprietary research materials to external model providers unless the deployment environment is approved for that use. The agent is intended to support research judgment, not replace human peer review or fabricate citations.
 
 ## Citation
 
-If you use ResearchCritic in academic work or open-source research tooling, cite this repository using [`CITATION.cff`](./CITATION.cff).
+If you use this project in academic work or research tooling, cite the repository using [`CITATION.cff`](./CITATION.cff)
